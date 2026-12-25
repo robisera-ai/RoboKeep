@@ -82,6 +82,28 @@ public class JobEditorViewModelTests
         Assert.NotNull(vm.Validate());
     }
 
+    [Fact]
+    public void Validate_PointsToTheTabThatHoldsTheBadField()
+    {
+        // L'editor e' diviso in schede: al salvataggio la finestra apre quella col campo sbagliato,
+        // che altrimenti puo' stare in una scheda che l'utente non sta guardando.
+        var vm = Vm(new BackupJob { Name = "ok", Source = @"C:\s", Destination = @"D:\d" });
+        Assert.Null(vm.Validate(out _));
+
+        vm.ScheduleIndex = 1;
+        vm.ScheduleTime = "banana";
+        Assert.NotNull(vm.Validate(out var tab));
+        Assert.Equal(EditorTab.Schedule, tab);
+
+        vm.MirrorDeleteLimitPercent = 150;
+        Assert.NotNull(vm.Validate(out tab));
+        Assert.Equal(EditorTab.Copy, tab);
+
+        vm.Name = "";
+        Assert.NotNull(vm.Validate(out tab));
+        Assert.Equal(EditorTab.General, tab);
+    }
+
     private const string FakeVolumeId = @"\\?\Volume{aaaaaaaa-1111-2222-3333-444444444444}\";
 
     [Fact]

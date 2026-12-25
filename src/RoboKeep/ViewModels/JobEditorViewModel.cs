@@ -408,8 +408,16 @@ public sealed class JobEditorViewModel : ObservableObject
     }
 
     /// <summary>Validazione minima prima del salvataggio.</summary>
-    public string? Validate()
+    public string? Validate() => Validate(out _);
+
+    /// <summary>
+    /// Come <see cref="Validate()"/>, e in piu' dice in quale scheda dell'editor sta il campo
+    /// sbagliato: l'errore puo' riguardare una scheda che l'utente non sta guardando, e la
+    /// finestra ce lo porta invece di lasciarlo a cercare.
+    /// </summary>
+    public string? Validate(out EditorTab tab)
     {
+        tab = EditorTab.General;
         if (string.IsNullOrWhiteSpace(Name)) return Loc.Instance["Editor_Val_Name"];
         if (Name.Contains('"'))
             return Loc.Instance["Editor_Val_NameQuotes"];
@@ -421,10 +429,13 @@ public sealed class JobEditorViewModel : ObservableObject
         // gia' legato al disco collegato adesso (vedi Destination).
         if (OtherJob.OverlapMessage(_otherJobs, Destination, _job.DestinationVolumeId) is { } clash)
             return clash;
+        tab = EditorTab.Copy;
         if (_job.MirrorDeleteLimitPercent is < 0 or > 100)
             return Loc.Instance["Editor_Val_MirrorDeleteLimit"];
+        tab = EditorTab.Schedule;
         if (_job.Schedule != ScheduleKind.None && !TimeOnly.TryParse(_job.ScheduleTime, out _))
             return Loc.Instance["Editor_Val_ScheduleTime"];
+        tab = EditorTab.General;
         return null;
     }
 
@@ -437,3 +448,6 @@ public sealed class JobEditorViewModel : ObservableObject
             .Where(s => s.Length > 0)
             .ToList();
 }
+
+/// <summary>Le schede dell'editor del job, nell'ordine in cui compaiono: il valore e' l'indice nel TabControl.</summary>
+public enum EditorTab { General, Copy, Filters, Versions, Schedule }

@@ -3,6 +3,16 @@
 L'editor è dove definisci un backup nel dettaglio. Ci arrivi da **Nuovo** — che apre la
 creazione guidata o, se la salti, un editor vuoto — oppure da **Modifica** su un job esistente.
 
+Le opzioni sono divise in cinque schede:
+
+- **Generale** — nome, sorgente, destinazione, disco e credenziale di rete.
+- **Copia** — mirror, opzioni di copia, thread, tentativi e rallentamento.
+- **Filtri** — esclusioni e copie forzate.
+- **Versioni** — le versioni datate e per quanto tenerle.
+- **Pianificazione** — quando il job parte da solo, e ogni quanto si fa la verifica dell'integrità.
+
+Se al salvataggio qualcosa non va, l'editor apre la scheda con il campo da correggere.
+
 ## I campi principali
 
 - **Nome** — come chiami questo job. Compare nella lista e nella cronologia.
@@ -40,8 +50,8 @@ creazione guidata o, se la salti, un editor vuoto — oppure da **Modifica** su 
 
 ## L'anteprima del comando
 
-In fondo all'editor c'è sempre l'**anteprima del comando** esatto che verrà eseguito. Cambia
-un'opzione e la vedi aggiornarsi: nessuna magia nascosta, sai sempre cosa gira.
+Sotto le schede, qualunque sia aperta, c'è sempre l'**anteprima del comando** esatto che verrà
+eseguito. Cambia un'opzione e la vedi aggiornarsi: nessuna magia nascosta, sai sempre cosa gira.
 
 ## Funzioni con un capitolo tutto loro
 

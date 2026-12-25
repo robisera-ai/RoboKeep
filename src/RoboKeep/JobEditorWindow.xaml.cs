@@ -75,9 +75,12 @@ public partial class JobEditorWindow : Wpf.Ui.Controls.FluentWindow
         _saving = true;
         try
         {
-            var error = _vm.Validate();
+            var error = _vm.Validate(out var tab);
             if (error is not null)
             {
+                // Il campo sbagliato puo' stare in una scheda diversa da quella aperta: ci si va
+                // prima di mostrare il messaggio, cosi' chiuso l'avviso lo si ha davanti.
+                Tabs.SelectedIndex = (int)tab;
                 MessageBox.Show(error, Loc.Instance["Common_MissingData"], MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }

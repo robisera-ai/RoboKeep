@@ -3,6 +3,16 @@
 The editor is where you define a backup in detail. You reach it from **New** — which opens the
 guided setup or, if you skip it, an empty editor — or from **Edit** on an existing job.
 
+The options are split into five tabs:
+
+- **General** — name, source, destination, disk and network credential.
+- **Copy** — mirror, copy options, threads, retries and copy slowdown.
+- **Filters** — exclusions and forced copies.
+- **Versions** — dated versions and how long to keep them.
+- **Scheduling** — when the job runs on its own, and how often the integrity check runs.
+
+If something is wrong when you save, the editor opens the tab that holds the field to fix.
+
 ## The main fields
 
 - **Name** — what you call this job. It shows in the list and in the history.
@@ -39,8 +49,8 @@ guided setup or, if you skip it, an empty editor — or from **Edit** on an exis
 
 ## The command preview
 
-At the bottom of the editor you always see a **preview of the exact command** that will run.
-Change an option and you watch it update: no hidden magic, you always know what runs.
+Below the tabs, whichever one is open, you always see a **preview of the exact command** that
+will run. Change an option and you watch it update: no hidden magic, you always know what runs.
 
 ## Features with a chapter of their own
 

@@ -7,7 +7,7 @@
         xmlns:ctl="clr-namespace:RoboKeep.Controls"
         xmlns:l="clr-namespace:RoboKeep.Localization"
         mc:Ignorable="d"
-        Title="{l:Tr Editor_TitleEdit}" Height="740" Width="740"
+        Title="{l:Tr Editor_TitleEdit}" Height="680" Width="740" MinHeight="520" MinWidth="600"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
@@ -23,12 +23,17 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
+        <Style TargetType="TextBlock" x:Key="CardTitle">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
     </ui:FluentWindow.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -38,251 +43,312 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="20,4,8,0" Padding="0,0,16,0">
-            <StackPanel>
-                <TextBlock Text="{l:Tr Editor_Name}" Style="{StaticResource Label}"/>
-                <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:Tr Editor_NamePlaceholder}"/>
+        <!-- Le opzioni sono divise in schede per argomento. L'ordine delle schede e' quello
+             dell'enum EditorTab: la finestra ci salta sopra quando la validazione trova un errore. -->
+        <TabControl x:Name="Tabs" Grid.Row="1" Margin="20,4,20,0">
 
-                <TextBlock Text="{l:Tr Editor_Source}" Style="{StaticResource Label}"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <ui:TextBox Grid.Column="0" Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"/>
-                    <ui:Button Grid.Column="1" Content="{l:Tr Common_Browse}" Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,0,0,0" Click="OnBrowseSource"/>
-                </Grid>
+            <!-- ============ GENERALE: cosa salvare e dove ============ -->
+            <TabItem Header="{l:Tr Tab_General}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{l:Tr Editor_Name}" Style="{StaticResource Label}"/>
+                        <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:Tr Editor_NamePlaceholder}"/>
 
-                <TextBlock Text="{l:Tr Editor_Dest}" Style="{StaticResource Label}"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <ui:TextBox Grid.Column="0" Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged}"/>
-                    <ui:Button Grid.Column="1" Content="{l:Tr Common_Browse}" Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,0,0,0" Click="OnBrowseDest"/>
-                </Grid>
-
-                <!-- Disco di destinazione: protegge dalla rotazione dei dischi (due dischi
-                     alternati prendono spesso la stessa lettera). Visibile anche quando il job
-                     non e' ancora protetto, per offrire la prima associazione. -->
-                <StackPanel Margin="0,6,0,0" Visibility="{Binding ShowVolumeRow, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{l:Tr Editor_Volume}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding VolumeStatusText}" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
-                        <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_VolumeTip}"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding VolumeMismatchText}" Foreground="#C8860D" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Visibility="{Binding VolumeMismatch, Converter={StaticResource BoolToVis}}"/>
-                    <TextBlock Text="{l:Tr Editor_VolumeDiskAbsent}" Foreground="#C8860D" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Visibility="{Binding ShowConnectDiskHint, Converter={StaticResource BoolToVis}}"/>
-                    <ui:Button Content="{Binding VolumeActionText}" HorizontalAlignment="Left" Margin="0,6,0,0"
-                               Visibility="{Binding VolumeActionVisible, Converter={StaticResource BoolToVis}}" Click="OnUseThisDisk"/>
-                </StackPanel>
-
-                <ui:Card Margin="0,16,0,0" Padding="14">
-                    <StackPanel>
-                        <CheckBox Content="{l:Tr Editor_Mirror}" IsChecked="{Binding Mirror}"/>
-                        <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_MirrorHint}"/>
-                        <TextBlock Text="{l:Tr Editor_MirrorDeleteLimit}" Style="{StaticResource Label}"/>
-                        <ui:TextBox Text="{Binding MirrorDeleteLimitPercent, UpdateSourceTrigger=PropertyChanged, FallbackValue=20}"
-                                    IsEnabled="{Binding Mirror}" MaxWidth="180" HorizontalAlignment="Left"/>
-                        <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_MirrorDeleteLimitHint}" Margin="0,4,0,0"/>
-                        <CheckBox Content="{l:Tr Editor_ExcludeOlder}" IsChecked="{Binding ExcludeOlder}" Margin="0,6,0,0"/>
-                        <CheckBox Content="{l:Tr Editor_CopyAll}" IsChecked="{Binding CopyAll}" Margin="0,6,0,0"/>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <CheckBox Content="{l:Tr Editor_BigJ}" IsChecked="{Binding UnbufferedIO}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_BigJTip}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <CheckBox Content="{l:Tr Editor_RestartZ}" IsChecked="{Binding Restartable}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_RestartZTip}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <CheckBox Content="{l:Tr Editor_LogAll}" IsChecked="{Binding LogAllFiles}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_LogAllTip}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <CheckBox Content="{l:Tr Editor_UseVss}" IsChecked="{Binding UseVss}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_UseVssTip}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </ui:Card>
-
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_Threads}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ThreadsTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding MultiThread, UpdateSourceTrigger=PropertyChanged}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_Retries}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_RetriesTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding Retries, UpdateSourceTrigger=PropertyChanged}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_Wait}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_WaitTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding Wait, UpdateSourceTrigger=PropertyChanged}"/>
-                    </StackPanel>
-                </Grid>
-
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{l:Tr Editor_Credential}" Style="{StaticResource Label}"/>
-                    <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_CredentialTip}"/>
-                </StackPanel>
-                <ComboBox ItemsSource="{Binding Credentials}" SelectedItem="{Binding SelectedCredential}"
-                          DisplayMemberPath="Display"/>
-
-                <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_ExcludeFiles}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ExcludeFilesTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding ExcludeFilesText, UpdateSourceTrigger=PropertyChanged}"
-                                 AcceptsReturn="True" Height="76" TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto" PlaceholderText="*.tmp"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_ExcludeDirs}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ExcludeDirsTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding ExcludeDirsText, UpdateSourceTrigger=PropertyChanged}"
-                                 AcceptsReturn="True" Height="76" TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto" PlaceholderText="cache"/>
-                    </StackPanel>
-                </Grid>
-
-                <ui:Card Margin="0,12,0,0" Padding="14">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr Editor_ForceCopy}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ForceCopyTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding ForceCopyFilesText, UpdateSourceTrigger=PropertyChanged}"
-                                 AcceptsReturn="True" Height="64" TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto" PlaceholderText="*.pst"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <CheckBox Content="{l:Tr Editor_ForceCopySmart}" IsChecked="{Binding ForceCopySmart}"
-                                      IsEnabled="{Binding HasForceCopy}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_ForceCopySmartTip}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </ui:Card>
-
-                <ui:Card Margin="0,12,0,0" Padding="14">
-                    <StackPanel>
-                        <CheckBox Content="{l:Tr Ver_Enable}" IsChecked="{Binding Versioned}" Margin="0,0,0,6"/>
-                        <Grid Margin="0,4,0,0">
+                        <TextBlock Text="{l:Tr Editor_Source}" Style="{StaticResource Label}"/>
+                        <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="{l:Tr Ver_KeepCount}" Style="{StaticResource Label}"/>
-                                <ui:TextBox Text="{Binding SnapshotKeepCount, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}"
-                                            IsEnabled="{Binding Versioned}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="{l:Tr Ver_MaxAgeDays}" Style="{StaticResource Label}"/>
-                                <ui:TextBox Text="{Binding SnapshotMaxAgeDays, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}"
-                                            IsEnabled="{Binding Versioned}"/>
-                            </StackPanel>
+                            <ui:TextBox Grid.Column="0" Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ui:Button Grid.Column="1" Content="{l:Tr Common_Browse}" Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,0,0,0" Click="OnBrowseSource"/>
                         </Grid>
-                    </StackPanel>
-                </ui:Card>
 
-                <ui:Card Margin="0,12,0,0" Padding="14">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Editor_ScheduleTitle}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Text="{l:Tr Editor_Dest}" Style="{StaticResource Label}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0" Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ui:Button Grid.Column="1" Content="{l:Tr Common_Browse}" Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,0,0,0" Click="OnBrowseDest"/>
+                        </Grid>
+
+                        <!-- Disco di destinazione: protegge dalla rotazione dei dischi (due dischi
+                             alternati prendono spesso la stessa lettera). Visibile anche quando il job
+                             non e' ancora protetto, per offrire la prima associazione. -->
+                        <StackPanel Margin="0,6,0,0" Visibility="{Binding ShowVolumeRow, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:Tr Editor_Volume}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding VolumeStatusText}" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_VolumeTip}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding VolumeMismatchText}" Foreground="#C8860D" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding VolumeMismatch, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{l:Tr Editor_VolumeDiskAbsent}" Foreground="#C8860D" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding ShowConnectDiskHint, Converter={StaticResource BoolToVis}}"/>
+                            <ui:Button Content="{Binding VolumeActionText}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                       Visibility="{Binding VolumeActionVisible, Converter={StaticResource BoolToVis}}" Click="OnUseThisDisk"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBlock Text="{l:Tr Editor_Credential}" Style="{StaticResource Label}"/>
+                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_CredentialTip}"/>
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding Credentials}" SelectedItem="{Binding SelectedCredential}"
+                                  DisplayMemberPath="Display"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ COPIA: come si comporta robocopy ============ -->
+            <TabItem Header="{l:Tr EditorTab_Copy}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Margin="0,12,0,12">
+                        <ui:Card Padding="14">
+                            <StackPanel>
+                                <CheckBox Content="{l:Tr Editor_Mirror}" IsChecked="{Binding Mirror}"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_MirrorHint}"/>
+                                <TextBlock Text="{l:Tr Editor_MirrorDeleteLimit}" Style="{StaticResource Label}"/>
+                                <ui:TextBox Text="{Binding MirrorDeleteLimitPercent, UpdateSourceTrigger=PropertyChanged, FallbackValue=20}"
+                                            IsEnabled="{Binding Mirror}" MaxWidth="180" HorizontalAlignment="Left"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_MirrorDeleteLimitHint}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,12,0,0" Padding="14">
+                            <StackPanel>
+                                <CheckBox Content="{l:Tr Editor_ExcludeOlder}" IsChecked="{Binding ExcludeOlder}"/>
+                                <CheckBox Content="{l:Tr Editor_CopyAll}" IsChecked="{Binding CopyAll}" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="{l:Tr Editor_BigJ}" IsChecked="{Binding UnbufferedIO}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_BigJTip}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="{l:Tr Editor_RestartZ}" IsChecked="{Binding Restartable}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_RestartZTip}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="{l:Tr Editor_LogAll}" IsChecked="{Binding LogAllFiles}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_LogAllTip}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="{l:Tr Editor_UseVss}" IsChecked="{Binding UseVss}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_UseVssTip}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,12,0,0" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Editor_PerfTitle}" Style="{StaticResource CardTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{l:Tr Editor_Threads}" Style="{StaticResource Label}"/>
+                                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ThreadsTip}"/>
+                                        </StackPanel>
+                                        <ui:TextBox Text="{Binding MultiThread, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{l:Tr Editor_Retries}" Style="{StaticResource Label}"/>
+                                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_RetriesTip}"/>
+                                        </StackPanel>
+                                        <ui:TextBox Text="{Binding Retries, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{l:Tr Editor_Wait}" Style="{StaticResource Label}"/>
+                                            <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_WaitTip}"/>
+                                        </StackPanel>
+                                        <ui:TextBox Text="{Binding Wait, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="{l:Tr Editor_Ipg}" Style="{StaticResource Label}"/>
+                                    <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_IpgTip}"/>
+                                </StackPanel>
+                                <ui:TextBox Text="{Binding InterPacketGapMs, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}" MaxWidth="180" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ FILTRI: cosa saltare e cosa ricopiare sempre ============ -->
+            <TabItem Header="{l:Tr EditorTab_Filters}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Margin="0,4,0,12">
+                        <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_FiltersHint}" Margin="0,8,0,0"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="{l:Tr Editor_ScheduleFreq}" Style="{StaticResource Label}"/>
-                                <ComboBox SelectedIndex="{Binding ScheduleIndex}">
-                                    <ComboBoxItem Content="{l:Tr Sched_KindNone}"/>
-                                    <ComboBoxItem Content="{l:Tr Sched_Daily}"/>
-                                    <ComboBoxItem Content="{l:Tr Sched_Weekly}"/>
-                                    <ComboBoxItem Content="{l:Tr Sched_KindMonthly}"/>
-                                </ComboBox>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="{l:Tr Sched_Time}" Style="{StaticResource Label}"/>
-                                <ui:TextBox Text="{Binding ScheduleTime, UpdateSourceTrigger=PropertyChanged}"
-                                            IsEnabled="{Binding ScheduleEnabled}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <StackPanel Visibility="{Binding ShowWeekDay, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{l:Tr Editor_ScheduleDay}" Style="{StaticResource Label}"/>
-                                    <ComboBox SelectedIndex="{Binding ScheduleWeekDayIndex}">
-                                        <ComboBoxItem Content="{l:Tr Day_Mon}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Tue}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Wed}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Thu}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Fri}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Sat}"/>
-                                        <ComboBoxItem Content="{l:Tr Day_Sun}"/>
-                                    </ComboBox>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{l:Tr Editor_ExcludeFiles}" Style="{StaticResource Label}"/>
+                                    <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ExcludeFilesTip}"/>
                                 </StackPanel>
-                                <StackPanel Visibility="{Binding ShowMonthDay, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{l:Tr Editor_ScheduleMonthDay}" Style="{StaticResource Label}"/>
-                                    <ui:TextBox Text="{Binding ScheduleMonthDay, UpdateSourceTrigger=PropertyChanged, FallbackValue=1}"
-                                                IsEnabled="{Binding ScheduleFixedDayEnabled}"/>
-                                    <CheckBox Content="{l:Tr Sched_LastDay}" IsChecked="{Binding ScheduleLastDayOfMonth}" Margin="0,6,0,0"/>
+                                <ui:TextBox Text="{Binding ExcludeFilesText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True" Height="150" TextWrapping="NoWrap"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" PlaceholderText="*.tmp"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{l:Tr Editor_ExcludeDirs}" Style="{StaticResource Label}"/>
+                                    <ctl:InfoHint Margin="0,12,0,0" Text="{l:Tr Editor_ExcludeDirsTip}"/>
                                 </StackPanel>
+                                <ui:TextBox Text="{Binding ExcludeDirsText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True" Height="150" TextWrapping="NoWrap"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" PlaceholderText="cache"/>
                             </StackPanel>
                         </Grid>
-                        <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_ScheduleHint}"/>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <CheckBox Content="{l:Tr Editor_VerifyAfterRun}" IsChecked="{Binding VerifyAfterRun}"/>
-                            <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_VerifyAfterRunTip}"/>
-                        </StackPanel>
-                        <TextBlock Text="{l:Tr Editor_VerifyEveryDays}" Style="{StaticResource Label}"/>
-                        <ui:TextBox Text="{Binding VerifyEveryDays, UpdateSourceTrigger=PropertyChanged, FallbackValue=7}"
-                                    IsEnabled="{Binding VerifyAfterRun}" MaxWidth="180" HorizontalAlignment="Left"/>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <TextBlock Text="{l:Tr Editor_Ipg}" Style="{StaticResource Label}"/>
-                            <ctl:InfoHint Margin="6,10,0,0" Text="{l:Tr Editor_IpgTip}"/>
-                        </StackPanel>
-                        <ui:TextBox Text="{Binding InterPacketGapMs, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}" MaxWidth="180" HorizontalAlignment="Left"/>
+                        <ui:Card Margin="0,16,0,0" Padding="14">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{l:Tr Editor_ForceCopy}" FontWeight="SemiBold" Margin="0,0,8,4"/>
+                                    <ctl:InfoHint Text="{l:Tr Editor_ForceCopyTip}"/>
+                                </StackPanel>
+                                <ui:TextBox Text="{Binding ForceCopyFilesText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True" Height="100" TextWrapping="NoWrap"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" PlaceholderText="*.pst"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <CheckBox Content="{l:Tr Editor_ForceCopySmart}" IsChecked="{Binding ForceCopySmart}"
+                                              IsEnabled="{Binding HasForceCopy}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_ForceCopySmartTip}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ui:Card>
                     </StackPanel>
-                </ui:Card>
+                </ScrollViewer>
+            </TabItem>
 
-                <TextBlock Text="{l:Tr Editor_CommandPreview}" Style="{StaticResource Label}"/>
-                <Border CornerRadius="6" Background="#1E1E1E" Padding="10" Margin="0,0,0,12">
-                    <TextBox Text="{Binding CommandPreview, Mode=OneWay}" IsReadOnly="True" Style="{x:Null}"
-                             FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap"
-                             Background="#1E1E1E" Foreground="#9CDCFE" CaretBrush="#9CDCFE"
-                             BorderThickness="0" MinHeight="48"/>
-                </Border>
-            </StackPanel>
-        </ScrollViewer>
+            <!-- ============ VERSIONI ============ -->
+            <TabItem Header="{l:Tr EditorTab_Versions}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Margin="0,12,0,12">
+                        <ui:Card Padding="14">
+                            <StackPanel>
+                                <CheckBox Content="{l:Tr Ver_Enable}" IsChecked="{Binding Versioned}" Margin="0,0,0,6"/>
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="{l:Tr Ver_KeepCount}" Style="{StaticResource Label}"/>
+                                        <ui:TextBox Text="{Binding SnapshotKeepCount, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}"
+                                                    IsEnabled="{Binding Versioned}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{l:Tr Ver_MaxAgeDays}" Style="{StaticResource Label}"/>
+                                        <ui:TextBox Text="{Binding SnapshotMaxAgeDays, UpdateSourceTrigger=PropertyChanged, FallbackValue=0}"
+                                                    IsEnabled="{Binding Versioned}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
-        <Border Grid.Row="2" Padding="20,12" Background="#11888888">
+            <!-- ============ PIANIFICAZIONE: quando gira, e quando si verifica ============ -->
+            <TabItem Header="{l:Tr Tab_Schedule}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                    <StackPanel Margin="0,12,0,12">
+                        <ui:Card Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Editor_ScheduleTitle}" Style="{StaticResource CardTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="{l:Tr Editor_ScheduleFreq}" Style="{StaticResource Label}"/>
+                                        <ComboBox SelectedIndex="{Binding ScheduleIndex}">
+                                            <ComboBoxItem Content="{l:Tr Sched_KindNone}"/>
+                                            <ComboBoxItem Content="{l:Tr Sched_Daily}"/>
+                                            <ComboBoxItem Content="{l:Tr Sched_Weekly}"/>
+                                            <ComboBoxItem Content="{l:Tr Sched_KindMonthly}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                        <TextBlock Text="{l:Tr Sched_Time}" Style="{StaticResource Label}"/>
+                                        <ui:TextBox Text="{Binding ScheduleTime, UpdateSourceTrigger=PropertyChanged}"
+                                                    IsEnabled="{Binding ScheduleEnabled}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <StackPanel Visibility="{Binding ShowWeekDay, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{l:Tr Editor_ScheduleDay}" Style="{StaticResource Label}"/>
+                                            <ComboBox SelectedIndex="{Binding ScheduleWeekDayIndex}">
+                                                <ComboBoxItem Content="{l:Tr Day_Mon}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Tue}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Wed}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Thu}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Fri}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Sat}"/>
+                                                <ComboBoxItem Content="{l:Tr Day_Sun}"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding ShowMonthDay, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{l:Tr Editor_ScheduleMonthDay}" Style="{StaticResource Label}"/>
+                                            <ui:TextBox Text="{Binding ScheduleMonthDay, UpdateSourceTrigger=PropertyChanged, FallbackValue=1}"
+                                                        IsEnabled="{Binding ScheduleFixedDayEnabled}"/>
+                                            <CheckBox Content="{l:Tr Sched_LastDay}" IsChecked="{Binding ScheduleLastDayOfMonth}" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Hint}" Text="{l:Tr Editor_ScheduleHint}" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,12,0,0" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Editor_VerifyTitle}" Style="{StaticResource CardTitle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox Content="{l:Tr Editor_VerifyAfterRun}" IsChecked="{Binding VerifyAfterRun}"/>
+                                    <ctl:InfoHint Margin="6,0,0,0" Text="{l:Tr Editor_VerifyAfterRunTip}"/>
+                                </StackPanel>
+                                <TextBlock Text="{l:Tr Editor_VerifyEveryDays}" Style="{StaticResource Label}"/>
+                                <ui:TextBox Text="{Binding VerifyEveryDays, UpdateSourceTrigger=PropertyChanged, FallbackValue=7}"
+                                            IsEnabled="{Binding VerifyAfterRun}" MaxWidth="180" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Anteprima del comando: fuori dalle schede e sempre visibile, perche' serve proprio
+             a vedere l'effetto di un'opzione mentre la si cambia, in qualunque scheda stia.
+             Altezza limitata: con molte esclusioni il comando si allunga e scorre al suo interno
+             invece di rubare spazio alle schede. -->
+        <StackPanel Grid.Row="2" Margin="20,8,20,12">
+            <TextBlock Text="{l:Tr Editor_CommandPreview}" Style="{StaticResource Hint}" FontWeight="SemiBold"/>
+            <Border CornerRadius="6" Background="#1E1E1E" Padding="10,6">
+                <TextBox Text="{Binding CommandPreview, Mode=OneWay}" IsReadOnly="True" Style="{x:Null}"
+                         FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap"
+                         Background="#1E1E1E" Foreground="#9CDCFE" CaretBrush="#9CDCFE"
+                         BorderThickness="0" MinHeight="34" MaxHeight="72"
+                         VerticalScrollBarVisibility="Auto"/>
+            </Border>
+        </StackPanel>
+
+        <Border Grid.Row="3" Padding="20,12" Background="#11888888">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="{l:Tr Common_Cancel}" Width="110" Margin="0,0,8,0" IsCancel="True" Click="OnCancel"/>
                 <ui:Button Content="{l:Tr Common_Save}" Width="110" Appearance="Primary" Icon="{ui:SymbolIcon Save24}" IsDefault="True" Click="OnSave"/>
