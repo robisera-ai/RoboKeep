@@ -6,7 +6,7 @@ dici **dove** metterlo. Non tocca mai gli originali.
 
 Si apre in due modi:
 
-- dalla barra principale, con il job selezionato: **Ripristina...** (attivo per i job con versioni);
+- dalla finestra principale, con il job selezionato: **Ripristina...** nel menu «…» della barra o col tasto destro sul job (attivo per i job con versioni);
 - da **Versioni...**, con il pulsante **Ripristina...**: la data che hai selezionato lì arriva già
   impostata.
 

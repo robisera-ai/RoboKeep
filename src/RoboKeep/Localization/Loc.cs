@@ -186,6 +186,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Main_OpenLogs"] = "Cartella log",
         ["Main_OpenLogsTip"] = "Apre la cartella dei log salvati (con il giorno più recente selezionato). I log sono compressi in .zip.",
         ["Main_Refresh"] = "Aggiorna",
+        ["Main_More"] = "Altre azioni sul job",
+        ["Main_Tools"] = "Strumenti",
+        ["Main_GuideTip"] = "Guida (F1)",
         ["DragHint"] = "Trascina per riordinare",
 
         ["Col_Active"] = "Attivo",
@@ -675,6 +678,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Main_OpenLogs"] = "Log folder",
         ["Main_OpenLogsTip"] = "Opens the folder with the saved logs (the most recent day is selected). Logs are compressed as .zip.",
         ["Main_Refresh"] = "Refresh",
+        ["Main_More"] = "More job actions",
+        ["Main_Tools"] = "Tools",
+        ["Main_GuideTip"] = "Guide (F1)",
         ["DragHint"] = "Drag to reorder",
 
         ["Col_Active"] = "Enabled",
@@ -1164,6 +1170,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Main_OpenLogs"] = "Carpeta de registros",
         ["Main_OpenLogsTip"] = "Abre la carpeta de los registros guardados (con el día más reciente seleccionado). Los registros están comprimidos en .zip.",
         ["Main_Refresh"] = "Actualizar",
+        ["Main_More"] = "Más acciones del trabajo",
+        ["Main_Tools"] = "Herramientas",
+        ["Main_GuideTip"] = "Guía (F1)",
         ["DragHint"] = "Arrastra para reordenar",
 
         ["Col_Active"] = "Activo",
@@ -1653,6 +1662,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Main_OpenLogs"] = "Dossier des journaux",
         ["Main_OpenLogsTip"] = "Ouvre le dossier des journaux enregistrés (le jour le plus récent est sélectionné). Les journaux sont compressés en .zip.",
         ["Main_Refresh"] = "Actualiser",
+        ["Main_More"] = "Autres actions sur la tâche",
+        ["Main_Tools"] = "Outils",
+        ["Main_GuideTip"] = "Guide (F1)",
         ["DragHint"] = "Glisser pour réordonner",
 
         ["Col_Active"] = "Actif",
@@ -2142,6 +2154,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Main_OpenLogs"] = "Log-Ordner",
         ["Main_OpenLogsTip"] = "Öffnet den Ordner mit den gespeicherten Protokollen (der neueste Tag ist ausgewählt). Die Protokolle sind als .zip komprimiert.",
         ["Main_Refresh"] = "Aktualisieren",
+        ["Main_More"] = "Weitere Aktionen für den Auftrag",
+        ["Main_Tools"] = "Werkzeuge",
+        ["Main_GuideTip"] = "Hilfe (F1)",
         ["DragHint"] = "Zum Umsortieren ziehen",
 
         ["Col_Active"] = "Aktiv",

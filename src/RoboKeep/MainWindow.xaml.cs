@@ -632,6 +632,16 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void OnOpenGuide(object sender, RoutedEventArgs e) => OpenGuide();
 
+    // I pulsanti «...» e «Strumenti» aprono il proprio ContextMenu sotto di se' anche col
+    // clic sinistro: e' il menu a tendina, senza un controllo in piu' da imparare.
+    private void OnOpenButtonMenu(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement button || button.ContextMenu is not { } menu) return;
+        menu.PlacementTarget = button;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     private void OpenGuide()
     {
         if (_guide is { IsLoaded: true }) { _guide.Activate(); return; }

@@ -32,9 +32,14 @@ Poi apri la cartella e avvia **`RoboKeep.exe`**. Si apre la finestra principale.
 - **La lista dei job** al centro: una riga per ogni backup, con le colonne *Attivo*, *Nome*,
   *Modalità*, *Sorgente*, *Destinazione* e *Ultimo esito*. Un'**icona di salute** ti segnala a
   colpo d'occhio se qualcosa non va (o se un job sta solo aspettando il suo disco).
-- **La barra in alto**, con i comandi: *Nuovo*, *Modifica*, *Elimina*, *Versioni*, *Anteprima*,
-  *Avvia selezionato*, *Avvia tutti*, *Verifica*, *Cronologia*, *Guida*, *Impostazioni*.
-- **Il log di esecuzione** in basso: scorre in tempo reale mentre un backup gira.
+- **La barra in alto**. A sinistra i comandi di tutti i giorni: *Avvia selezionato*, *Avvia
+  tutti*, *Anteprima*, *Verifica*, poi *Nuovo* e *Modifica*. Il pulsante **«…»** accanto apre
+  *Versioni...*, *Ripristina...* ed *Elimina* per il job selezionato. A destra il menu
+  **Strumenti** (*Salute dischi*, *Attività pianificate*) e tre pulsanti a icona: *Aggiorna*,
+  *Guida* (anche con F1) e *Impostazioni*.
+- **Il tasto destro su un job** apre le stesse azioni in un menu, senza passare dalla barra.
+- **Il log di esecuzione** in basso: scorre in tempo reale mentre un backup gira. Nella sua
+  intestazione ci sono *Cronologia*, *Cartella log* e *Pulisci*.
 
 ## Dove vivono i dati
 

@@ -63,7 +63,7 @@ If the failing disk is the backup disk, **stop using it** and switch to a health
 
 ### Reading disk health
 
-The **"Disk health"** button, in the main window's toolbar, reads the SMART data of every connected physical disk and shows a plain-language verdict, with the values that matter explained one by one. For **NVMe** disks the reading needs no prompt; **SATA and USB** disks need **one administrator prompt** (once per reading: it's the only way through USB enclosures). It's a **read-only** operation: no SMART test is started, nothing is written to the disks.
+The **"Disk health"** item, in the main window's *Tools* menu, reads the SMART data of every connected physical disk and shows a plain-language verdict, with the values that matter explained one by one. For **NVMe** disks the reading needs no prompt; **SATA and USB** disks need **one administrator prompt** (once per reading: it's the only way through USB enclosures). It's a **read-only** operation: no SMART test is started, nothing is written to the disks.
 
 The verdict is one of:
 

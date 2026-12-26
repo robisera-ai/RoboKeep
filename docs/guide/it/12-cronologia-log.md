@@ -5,7 +5,7 @@ ogni esecuzione e ti lascia rileggere tutto, quando vuoi.
 
 ## La finestra Cronologia
 
-Apri la **Cronologia** per vedere l'elenco di ogni backup e di ogni verifica dell'integrita'. Per
+Apri la **Cronologia** (il pulsante nell'intestazione del log, in basso) per vedere l'elenco di ogni backup e di ogni verifica dell'integrita'. Per
 ciascuna voce trovi:
 
 - la **data** e il **job** a cui si riferisce;

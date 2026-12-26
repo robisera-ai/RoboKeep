@@ -132,7 +132,7 @@ backup. La finestra te lo ricorda: nella cartella datata trovi i file **sostitui
 da quel backup, e tutto il resto è in `current`.
 
 Per riavere **l'albero intero com'era a una data**, invece di guardare solo che cosa è cambiato quel
-giorno, c'è **Ripristina...** — dalla barra principale o dalla finestra *Versioni...*. Ne parla il
+giorno, c'è **Ripristina...** — dal menu «…» della barra principale o dalla finestra *Versioni...*. Ne parla il
 capitolo *Ripristinare*.
 
 > Le versioni si sposano bene con la *verifica dell'integrità*: i job con versioni verificano la

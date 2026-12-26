@@ -14,7 +14,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <ui:TitleBar Grid.Row="0" Title="{l:Tr Preflight_ConfirmTitle}">
-            <ui:TitleBar.Icon><ui:SymbolIcon Symbol="HardDrive24"/></ui:TitleBar.Icon>
+            <ui:TitleBar.Icon><ui:SymbolIcon Symbol="Stethoscope24"/></ui:TitleBar.Icon>
         </ui:TitleBar>
         <ScrollViewer Grid.Row="1" Margin="20,8,20,8" VerticalScrollBarVisibility="Auto">
             <TextBlock x:Name="Body" TextWrapping="Wrap"/>

@@ -130,7 +130,7 @@ The window reminds you: the dated folder holds the files that backup **replaced 
 everything else is in `current`.
 
 To get the **whole tree back as it was on a date**, rather than just looking at what changed that
-day, use **Restore...** — from the toolbar or from the *Versions...* window. The *Restoring*
+day, use **Restore...** — from the toolbar's "…" menu or from the *Versions...* window. The *Restoring*
 chapter covers it.
 
 > Versions pair nicely with *integrity verification*: jobs with versions verify the `current`

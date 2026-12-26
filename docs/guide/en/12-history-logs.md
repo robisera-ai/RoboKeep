@@ -5,7 +5,7 @@ run and lets you read it all back, whenever you want.
 
 ## The History window
 
-Open **History** to see the list of every backup and every integrity verification. For each entry
+Open **History** (the button in the log header, at the bottom) to see the list of every backup and every integrity verification. For each entry
 you'll find:
 
 - the **date** and the **job** it belongs to;

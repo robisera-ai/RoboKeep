@@ -32,9 +32,13 @@ Then open the folder and run **`RoboKeep.exe`**. The main window opens.
 - **The jobs list** in the middle: one row per backup, with the columns *Enabled*, *Name*,
   *Mode*, *Source*, *Destination*, and *Last result*. A **health icon** tells you at a glance if
   something's wrong (or if a job is simply waiting for its disk).
-- **The top toolbar**, with the commands: *New*, *Edit*, *Delete*, *Versions*, *Preview*, *Run
-  selected*, *Run all*, *Verify*, *History*, *Help*, *Settings*.
-- **The execution log** at the bottom: it scrolls in real time while a backup runs.
+- **The top toolbar**. On the left, the everyday commands: *Run selected*, *Run all*,
+  *Preview*, *Verify*, then *New* and *Edit*. The **"…"** button next to them opens *Versions...*,
+  *Restore...* and *Delete* for the selected job. On the right, the **Tools** menu (*Disk health*,
+  *Scheduled tasks*) and three icon buttons: *Refresh*, *Guide* (also F1) and *Settings*.
+- **Right-clicking a job** opens the same actions in a menu, without going to the toolbar.
+- **The execution log** at the bottom: it scrolls in real time while a backup runs. Its header
+  holds *History*, *Log folder* and *Clear*.
 
 ## Where your data lives
 

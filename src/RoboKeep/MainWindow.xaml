@@ -45,7 +45,10 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
-        <!-- Barra azioni -->
+        <!-- Barra azioni. A sinistra prima i comandi che si usano ogni giorno (avviare,
+             vedere in anteprima, verificare), poi la gestione dei job; quel che serve di rado
+             e' nel menu «...» e in «Strumenti». A destra i pulsanti di servizio, solo icona.
+             La Cronologia sta nel riquadro del log, accanto agli altri comandi dei log. -->
         <Grid Grid.Row="1" Margin="16,4,16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -54,40 +57,66 @@
             <!-- WrapPanel: con la finestra stretta i pulsanti vanno a capo invece di sparire.
                  ItemHeight leggermente maggiore dei pulsanti = piccolo spazio tra le righe. -->
             <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemHeight="40">
-                <ui:Button Icon="{ui:SymbolIcon Add24}" Content="{l:Tr Main_New}" Click="OnNewJob" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon Edit24}" Content="{l:Tr Main_Edit}" Click="OnEditJob" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon Delete24}" Content="{l:Tr Main_Delete}" Click="OnDeleteJob" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon History24}" Content="{l:Tr Ver_Browse}" Click="OnBrowseVersions" Margin="0,0,8,0"
-                           IsEnabled="{Binding IsVersionedJobSelected}"/>
-                <!-- Sfogliare le versioni serve a guardare; questo serve a rimettere a posto. -->
-                <ui:Button Icon="{ui:SymbolIcon ArrowUndo24}" Content="{l:Tr Main_Restore}" Click="OnRestore" Margin="0,0,8,0"
-                           IsEnabled="{Binding IsVersionedJobSelected}"/>
-                <Separator Margin="6,4" Background="#33888888"/>
-                <ui:Button Icon="{ui:SymbolIcon Eye24}" Content="{Binding PreviewLabel}" Command="{Binding PreviewSelectedCommand}"
-                           Appearance="{Binding PreviewCancel, Converter={StaticResource CancelAppearance}, ConverterParameter=Secondary}" Margin="0,0,8,0"/>
                 <ui:Button Icon="{ui:SymbolIcon Play24}" Content="{Binding RunSelectedLabel}" Command="{Binding RunSelectedCommand}"
                            Appearance="{Binding RunSelectedCancel, Converter={StaticResource CancelAppearance}, ConverterParameter=Primary}" Margin="0,0,8,0"/>
                 <ui:Button Icon="{ui:SymbolIcon FastForward24}" Content="{Binding RunAllLabel}" Command="{Binding RunAllCommand}"
                            Appearance="{Binding RunAllCancel, Converter={StaticResource CancelAppearance}, ConverterParameter=Secondary}" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon Eye24}" Content="{Binding VerifyLabel}" Command="{Binding VerifySelectedCommand}"
+                <ui:Button Icon="{ui:SymbolIcon Eye24}" Content="{Binding PreviewLabel}" Command="{Binding PreviewSelectedCommand}"
+                           Appearance="{Binding PreviewCancel, Converter={StaticResource CancelAppearance}, ConverterParameter=Secondary}" Margin="0,0,8,0"/>
+                <ui:Button Icon="{ui:SymbolIcon ShieldCheckmark24}" Content="{Binding VerifyLabel}" Command="{Binding VerifySelectedCommand}"
                            Appearance="{Binding VerifyCancel, Converter={StaticResource CancelAppearance}, ConverterParameter=Secondary}" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon History24}" Content="{l:Tr Main_History}" Click="OnShowHistory" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon HardDrive24}" Content="{l:Tr Main_DiskHealth}" Click="OnDiskHealth" Margin="0,0,8,0"/>
-                <!-- Attivo solo se in Windows c'e' davvero almeno un'attivita' di RoboKeep:
-                     l'elenco si legge in sottofondo, mai sul thread della UI. -->
-                <ui:Button Icon="{ui:SymbolIcon CalendarClock24}" Content="{l:Tr Main_Tasks}" Click="OnScheduledTasks" Margin="0,0,8,0"
-                           IsEnabled="{Binding HasScheduledTasks}"/>
                 <!-- Compare solo se c'e' davvero un disco a riposo: un pulsante sempre visibile
                      inviterebbe a premerlo senza aver controllato niente. -->
                 <ui:Button Icon="{ui:SymbolIcon ArrowReset24}" Content="{l:Tr Main_ReenableDisks}" ToolTip="{Binding FaultedDisksSummary}" Click="OnReenableDisks"
                            Appearance="Caution" Margin="0,0,8,0"
                            Visibility="{Binding HasFaultedDisks, Converter={StaticResource BoolToVis}}"/>
+                <Separator Margin="6,4" Background="#33888888"/>
+                <ui:Button Icon="{ui:SymbolIcon Add24}" Content="{l:Tr Main_New}" Click="OnNewJob" Margin="0,0,8,0"/>
+                <ui:Button Icon="{ui:SymbolIcon Edit24}" Content="{l:Tr Main_Edit}" Click="OnEditJob" Margin="0,0,8,0"/>
+                <!-- Le azioni sul job selezionato che non servono tutti i giorni. Elimina sta qui
+                     e non in vista: e' l'unica che non si puo' annullare. -->
+                <ui:Button Icon="{ui:SymbolIcon MoreHorizontal24}" ToolTip="{l:Tr Main_More}" AutomationProperties.Name="{l:Tr Main_More}" Click="OnOpenButtonMenu" Margin="0,0,8,0">
+                    <ui:Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{l:Tr Ver_Browse}" Click="OnBrowseVersions" IsEnabled="{Binding IsVersionedJobSelected}">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="History24"/></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr Main_Restore}" Click="OnRestore" IsEnabled="{Binding IsVersionedJobSelected}">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowUndo24"/></MenuItem.Icon>
+                            </MenuItem>
+                            <Separator/>
+                            <MenuItem Header="{l:Tr Main_Delete}" Click="OnDeleteJob">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="Delete24"/></MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
             </WrapPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <ui:Button Icon="{ui:SymbolIcon ArrowSync24}" ToolTip="{l:Tr Main_Refresh}"
+            <!-- Alto 40 come le righe del WrapPanel: i pulsanti restano allineati a quelli di sinistra. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Height="40">
+                <ui:Button Click="OnOpenButtonMenu" AutomationProperties.Name="{l:Tr Main_Tools}" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="WrenchScrewdriver24" Margin="0,0,8,0"/>
+                        <TextBlock Text="{l:Tr Main_Tools}" VerticalAlignment="Center"/>
+                        <ui:SymbolIcon Symbol="ChevronDown24" FontSize="12" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <ui:Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{l:Tr Main_DiskHealth}" Click="OnDiskHealth">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="Stethoscope24"/></MenuItem.Icon>
+                            </MenuItem>
+                            <!-- Attivo solo se in Windows c'e' davvero almeno un'attivita' di RoboKeep:
+                                 l'elenco si legge in sottofondo, mai sul thread della UI. -->
+                            <MenuItem Header="{l:Tr Main_Tasks}" Click="OnScheduledTasks" IsEnabled="{Binding HasScheduledTasks}">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="CalendarClock24"/></MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
+                <ui:Button Icon="{ui:SymbolIcon ArrowSync24}" ToolTip="{l:Tr Main_Refresh}" AutomationProperties.Name="{l:Tr Main_Refresh}" VerticalAlignment="Center"
                            Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon SlideText24}" Content="{l:Tr Main_Guide}" Click="OnOpenGuide" Margin="0,0,8,0"/>
-                <ui:Button Icon="{ui:SymbolIcon Settings24}" Content="{l:Tr Main_Settings}" Click="OnSettings"/>
+                <ui:Button Icon="{ui:SymbolIcon QuestionCircle24}" ToolTip="{l:Tr Main_GuideTip}" AutomationProperties.Name="{l:Tr Main_Guide}" VerticalAlignment="Center" Click="OnOpenGuide" Margin="0,0,8,0"/>
+                <ui:Button Icon="{ui:SymbolIcon Settings24}" ToolTip="{l:Tr Main_Settings}" AutomationProperties.Name="{l:Tr Main_Settings}" VerticalAlignment="Center" Click="OnSettings"/>
             </StackPanel>
         </Grid>
 
@@ -128,6 +157,36 @@
                               Drop="OnGridDrop"
                               PreviewMouseLeftButtonDown="OnGridPreviewLeftDown"
                               MouseDoubleClick="OnEditJob">
+                        <!-- Tasto destro su un job: le stesse azioni della barra, a portata di mano.
+                             Il clic destro seleziona la riga prima di aprire il menu, quindi le voci
+                             agiscono sul job su cui si e' cliccato. -->
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{Binding RunSelectedLabel}" Command="{Binding RunSelectedCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Play24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{Binding PreviewLabel}" Command="{Binding PreviewSelectedCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Eye24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{Binding VerifyLabel}" Command="{Binding VerifySelectedCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="ShieldCheckmark24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="{l:Tr Main_Edit}" Click="OnEditJob">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Edit24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{l:Tr Ver_Browse}" Click="OnBrowseVersions" IsEnabled="{Binding IsVersionedJobSelected}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="History24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{l:Tr Main_Restore}" Click="OnRestore" IsEnabled="{Binding IsVersionedJobSelected}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowUndo24"/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="{l:Tr Main_Delete}" Click="OnDeleteJob">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="Delete24"/></MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                                 <Style.Triggers>
@@ -251,6 +310,8 @@
                             <TextBlock Text="{l:Tr Main_LogTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <ui:Button Icon="{ui:SymbolIcon DocumentBulletList24}" Content="{l:Tr Main_History}"
+                                       Appearance="Secondary" Click="OnShowHistory" Margin="0,0,8,0"/>
                             <ui:Button Icon="{ui:SymbolIcon FolderOpen24}" Content="{l:Tr Main_OpenLogs}"
                                        ToolTip="{l:Tr Main_OpenLogsTip}" Appearance="Secondary"
                                        Click="OnOpenLogFolder" Margin="0,0,8,0"/>

@@ -6,7 +6,7 @@ day back: you pick **how the backup looked on a given date**, tick **what** to r
 
 There are two ways in:
 
-- from the main toolbar, with a job selected: **Restore...** (enabled for jobs that keep versions);
+- from the main window, with a job selected: **Restore...** in the toolbar's "…" menu or by right-clicking the job (enabled for jobs that keep versions);
 - from **Versions...**, with the **Restore...** button: the date you picked there arrives already
   selected.
 

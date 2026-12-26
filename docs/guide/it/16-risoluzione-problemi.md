@@ -63,7 +63,7 @@ Se il disco che cede è quello dei backup, **smetti di usarlo** e passa a uno sa
 
 ### Leggere la salute del disco
 
-Il pulsante **«Salute dischi»**, nella barra della finestra principale, legge lo SMART di ogni disco fisico collegato e mostra un verdetto in chiaro, con i valori che contano spiegati uno per uno. Per i dischi **NVMe** la lettura non chiede nulla; per i dischi **SATA e USB** serve **una richiesta di amministratore** (una sola per ogni lettura: è l'unica strada che attraversa i box USB). È una lettura **soltanto**: nessun test SMART viene avviato, niente viene scritto sui dischi.
+La voce **«Salute dischi»**, nel menu *Strumenti* della finestra principale, legge lo SMART di ogni disco fisico collegato e mostra un verdetto in chiaro, con i valori che contano spiegati uno per uno. Per i dischi **NVMe** la lettura non chiede nulla; per i dischi **SATA e USB** serve **una richiesta di amministratore** (una sola per ogni lettura: è l'unica strada che attraversa i box USB). È una lettura **soltanto**: nessun test SMART viene avviato, niente viene scritto sui dischi.
 
 Il verdetto è uno tra:
 
