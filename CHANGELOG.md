@@ -4,15 +4,30 @@ All notable changes to RoboKeep are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [1.11.0] - 2026-10-13 — Notices that reach you: updates, end of run, selection
+## [1.11.0] - 2026-12-26 — Notices that reach you, a tidier main window and job editor
 
-Three things you meet every day. The notice of a new version is now a window that opens in front
+Things you meet every day. The notice of a new version is now a window that opens in front
 of whoever asked for it, instead of a banner you had to go looking for in the main window. The
 end-of-run notifications no longer queue up one every five seconds: several jobs leave a single
-notice carrying their names. And selecting more than one job in the list finally runs them all —
-before, only the first one started, and nothing said so.
+notice carrying their names. Selecting more than one job in the list finally runs them all —
+before, only the first one started, and nothing said so. And the two busiest screens are easier
+to read: the main toolbar fits on one row, and the job editor is split into tabs.
 
 ### Changed
+- **The main toolbar fits on one row.** It held fifteen commands over two rows, some with the same
+  icon. The everyday ones come first — Run selected, Run all, Preview, Verify, then New and Edit.
+  A "…" button next to them holds Versions, Restore and Delete: Delete is the one action that
+  cannot be undone, and no longer sits in plain view. Disk health and Scheduled tasks moved to a
+  Tools menu on the right; Refresh, Guide and Settings became icon buttons, with a tooltip and a
+  name for screen readers. History moved to the header of the run log, next to Log folder and
+  Clear. Verify now has its own shield icon instead of Preview's eye.
+- **Right-clicking a job opens its actions in a menu**: run, preview, verify, edit, versions,
+  restore, delete.
+- **The job editor is split into tabs**: General, Copy, Filters, Versions, Scheduling. It used to
+  be one long page of about thirty controls. The exclusion boxes are twice as tall. The robocopy
+  command preview stays below the tabs, whichever one is open, because its purpose is to show
+  the effect of an option while you change it. When something is wrong on save, the editor
+  opens the tab that holds the field to fix before showing the message.
 - **The update notice is now a window of its own.** It used to be a banner in the main window:
   whoever pressed "Check now" in the About tab had to close Settings to go and read it. The
   window now opens in front of whoever asked for it, at startup or from Settings, with
@@ -46,6 +61,14 @@ before, only the first one started, and nothing said so.
 - **Turning off "Minimize to the notification area" now also turns off "Start minimized"**, which
   without it is greyed out: the value stayed in force although it could no longer be seen or
   changed, and RoboKeep started minimized to the taskbar with no way to tell why.
+- **Disk health has a real icon again.** Its disk icon has no glyph in the icon font and was drawn
+  as a stray "ˇ" — in the toolbar, in the Disk health window and in the pre-run checks. It is now
+  a stethoscope.
+
+### Downloads
+- **`RoboKeep-1.11.0-win-x64-selfcontained.zip`** — bundles .NET 10: extract and run, nothing to install.
+- **`RoboKeep-1.11.0-win-x64-framework-dependent.zip`** — smaller; requires the
+  [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## [1.10.0] - 2026-10-05 — Review fixes: versions, restore, warnings
 
